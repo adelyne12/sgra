@@ -1,0 +1,107 @@
+-- Create the SGR database and select it
+CREATE DATABASE IF NOT EXISTS sgr;
+USE sgr;
+
+-- Users table (UNSIGNED ID)
+DROP TABLE IF EXISTS users;
+CREATE TABLE IF NOT EXISTS users (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    fullname VARCHAR(100) NOT NULL,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    address TEXT,
+    role ENUM('user') DEFAULT 'user',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- Login logs table (user_id UNSIGNED to match users.id)
+DROP TABLE IF EXISTS login_logs;
+CREATE TABLE IF NOT EXISTS login_logs (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    login_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    ip_address VARCHAR(45),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Routes table (UNSIGNED ID)
+DROP TABLE IF EXISTS routes;
+CREATE TABLE IF NOT EXISTS routes (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    start_station VARCHAR(100) NOT NULL,
+    end_station VARCHAR(100) NOT NULL,
+    departure_time DATETIME NOT NULL,
+    arrival_time DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Classes table (UNSIGNED ID)
+DROP TABLE IF EXISTS classes;
+CREATE TABLE IF NOT EXISTS classes (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    class_name VARCHAR(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- bookings table
+DROP TABLE IF EXISTS bookings;
+CREATE TABLE IF NOT EXISTS bookings (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    class ENUM('economy', 'business', 'first') NOT NULL,
+    seats INT NOT NULL,
+    total_cost DECIMAL(10,2) NOT NULL,
+    route_id INT UNSIGNED NOT NULL,
+    booking_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (route_id) REFERENCES routes(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+CREATE TABLE IF NOT EXISTS seats (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    booking_id INT UNSIGNED NOT NULL,
+    seat_number VARCHAR(10) NOT NULL UNIQUE,
+    FOREIGN KEY (booking_id) REFERENCES bookings(id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- Drop the old trains table if it exists
+DROP TABLE IF EXISTS trains;
+
+-- Create the updated trains table
+CREATE TABLE IF NOT EXISTS trains (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    train_name VARCHAR(100) NOT NULL,
+    train_number VARCHAR(50) NOT NULL UNIQUE,
+    first_class_capacity INT UNSIGNED NOT NULL,
+    second_class_capacity INT UNSIGNED NOT NULL,
+    route_id INT UNSIGNED,
+    class_id INT UNSIGNED,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (route_id) REFERENCES routes(id),
+    FOREIGN KEY (class_id) REFERENCES classes(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Admins table
+DROP TABLE IF EXISTS admins;
+CREATE TABLE IF NOT EXISTS admins (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    fullname VARCHAR(100) NOT NULL,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE booked (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    username VARCHAR(100) NOT NULL,
+    route_id INT NOT NULL,
+    class VARCHAR(50) NOT NULL,
+    seats INT NOT NULL,
+    total_cost INT NOT NULL,
+    booking_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
